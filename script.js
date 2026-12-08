@@ -116,6 +116,12 @@
         body: new FormData(form),
       });
       const data = await res.json().catch(() => ({}));
+      // First-ever submission: FormSubmit emails an activation link instead of delivering
+      if (/activat/i.test(data.message || '')) {
+        status.textContent = 'Almost there: FormSubmit has emailed an activation link to nfestavan@yahoo.com. Click it to start receiving inquiries.';
+        status.classList.add('ok');
+        return;
+      }
       if (!res.ok || data.success === 'false' || data.success === false) throw new Error(data.message || 'Send failed');
       form.reset();
       status.textContent = 'Thank you! Your inquiry is on its way. I’ll be in touch within two days.';
