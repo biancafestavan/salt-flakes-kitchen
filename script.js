@@ -127,13 +127,24 @@
       status.textContent = 'Thank you! Your inquiry is on its way. I’ll be in touch within two days.';
       status.classList.add('ok');
     } catch (err) {
-      status.innerHTML = 'Sorry, that didn’t send. Please try again, or email <a href="mailto:nfestavan@yahoo.com">nfestavan@yahoo.com</a> or call <a href="tel:+14356555455">435-655-5455</a>.';
-      status.classList.add('err');
+      // Background send was blocked or failed (e.g. a content blocker).
+      // Fall back to a regular form submission: FormSubmit's own page takes over
+      // (it shows the activation notice the first time) and then returns here.
+      status.textContent = 'Sending…';
+      HTMLFormElement.prototype.submit.call(form);
+      return;
     } finally {
       submitBtn.disabled = false;
       btnLabel.textContent = 'Send inquiry';
     }
   });
+
+  // Returning from FormSubmit after a regular submission
+  if (new URLSearchParams(location.search).get('sent') === '1') {
+    status.textContent = 'Thank you! Your inquiry is on its way. I’ll be in touch within two days.';
+    status.classList.add('ok');
+    history.replaceState(null, '', location.pathname + '#inquire');
+  }
 })();
 
 // Thanksgiving before/after slider
