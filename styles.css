@@ -306,6 +306,9 @@ h3 { font-size: 1.65rem; }
 .form-status { margin: 1rem 0 0; font-weight: 500; min-height: 1.5em; }
 .form-status.ok { color: var(--sage-deep); }
 .form-status.err { color: var(--error); }
+.form-status .btn { margin-top: .75rem; }
+.form-alt { margin: 1rem 0 0; text-align: center; font-size: .95rem; color: var(--ink-soft); }
+.form-alt a { color: var(--sage-deep); font-weight: 600; }
 @media (max-width: 900px) { .inquire { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .field-row { grid-template-columns: 1fr; } }
 

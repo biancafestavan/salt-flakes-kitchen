@@ -127,12 +127,20 @@
       status.textContent = 'Thank you! Your inquiry is on its way. I’ll be in touch within two days.';
       status.classList.add('ok');
     } catch (err) {
-      // Background send was blocked or failed (e.g. a content blocker).
-      // Fall back to a regular form submission: FormSubmit's own page takes over
-      // (it shows the activation notice the first time) and then returns here.
-      status.textContent = 'Sending…';
-      HTMLFormElement.prototype.submit.call(form);
-      return;
+      // Form service unreachable (outage or a content blocker): keep what the
+      // visitor typed and offer to send it by email instead.
+      const fd = new FormData(form);
+      const lines = [
+        ['Name', 'name'], ['Email', 'email'], ['Phone', 'phone'], ['Service', 'service'],
+        ['Preferred date', 'date'], ['Guests', 'guests'], ['Dietary needs', 'dietary'], ['Message', 'message'],
+      ].map(([label, key]) => [label, (fd.get(key) || '').toString().trim()])
+        .filter(([, v]) => v).map(([label, v]) => `${label}: ${v}`);
+      const mailto = 'mailto:nfestavan@yahoo.com?subject=' + encodeURIComponent('Inquiry from your website') +
+        '&body=' + encodeURIComponent(lines.join('\n'));
+      status.innerHTML = 'The form couldn’t send right now, but your details are saved. ' +
+        'Tap below to send them by email instead, or call <a href="tel:+14356555455">435-655-5455</a>.' +
+        `<br><a class="btn btn-primary" href="${mailto}">Email my inquiry</a>`;
+      status.classList.add('err');
     } finally {
       submitBtn.disabled = false;
       btnLabel.textContent = 'Send inquiry';
