@@ -1,0 +1,8 @@
+# macOS
+.DS_Store
+
+# Original full-size photos (web copies live in assets/img)
+Media/
+
+# Local editor / preview settings
+.claude/
