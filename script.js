@@ -110,19 +110,15 @@
     submitBtn.disabled = true;
     btnLabel.textContent = 'Sending…';
     try {
-      const res = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+      // Until the Web3Forms key is filled in, go straight to the email fallback
+      if (form.elements.access_key.value === 'WEB3FORMS_ACCESS_KEY') throw new Error('Form not set up yet');
+      const res = await fetch(form.action, {
         method: 'POST',
         headers: { Accept: 'application/json' },
         body: new FormData(form),
       });
       const data = await res.json().catch(() => ({}));
-      // First-ever submission: FormSubmit emails an activation link instead of delivering
-      if (/activat/i.test(data.message || '')) {
-        status.textContent = 'Almost there: FormSubmit has emailed an activation link to nfestavan@yahoo.com. Click it to start receiving inquiries.';
-        status.classList.add('ok');
-        return;
-      }
-      if (!res.ok || data.success === 'false' || data.success === false) throw new Error(data.message || 'Send failed');
+      if (!res.ok || data.success !== true) throw new Error(data.message || 'Send failed');
       form.reset();
       status.textContent = 'Thank you! Your inquiry is on its way. I’ll be in touch within two days.';
       status.classList.add('ok');
@@ -146,13 +142,6 @@
       btnLabel.textContent = 'Send inquiry';
     }
   });
-
-  // Returning from FormSubmit after a regular submission
-  if (new URLSearchParams(location.search).get('sent') === '1') {
-    status.textContent = 'Thank you! Your inquiry is on its way. I’ll be in touch within two days.';
-    status.classList.add('ok');
-    history.replaceState(null, '', location.pathname + '#inquire');
-  }
 })();
 
 // Thanksgiving before/after slider
